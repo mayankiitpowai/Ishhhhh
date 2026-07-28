@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  />
+  <title>Sikar ri chori re vaste form</title>
+  <style>
+    :root {
+      --bg-pink: #ffd9e8;
+      --card: rgba(255, 255, 255, 0.94);
+      --pink: #ff4f95;
+      --pink-dark: #ff2b7d;
+      --text: #2d2430;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--bg-pink);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    .page {
+      min-height: 100dvh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      position: relative;
+      background: linear-gradient(180deg, #ffdbe8 0%, #ffd3e4 100%);
+    }
+
+    .page.active {
+      display: flex;
+      animation: fade 0.35s ease;
+    }
+
+    .page.photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 221, 235, 0.30), rgba(255, 230, 241, 0.72)),
+        var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.04);
+    }
+
+    .page-inner {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 460px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 24px 18px;
+      box-shadow: 0 18px 45px rgba(122, 44, 86, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .wide {
+      padding: 24px 18px 28px;
+    }
+
+    .intro-image {
+      width: min(72%, 220px);
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 24px;
+      display: block;
+      margin: 0 auto 18px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.7rem, 5vw, 2.2rem);
+      line-height: 1.22;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      text-align: center;
+      color: #6b5965;
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 120px;
+      margin: 24px auto 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(255, 79, 149, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f4f1f5;
+      color: #333;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    #yesBtn {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      min-width: 140px;
+    }
+
+    #noBtn {
+      position: absolute;
+      right: 0;
+      top: 6px;
+      min-width: 116px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fff2f8;
+      color: var(--pink-dark);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #ffeaf3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--pink), #ff9bc2);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question {
+      margin: 0 0 16px;
+      font-size: 1.24rem;
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .last-label {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--pink-dark);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border: 2px solid #ffd4e7;
+      border-radius: 22px;
+      background: #fff;
+      padding: 16px;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: none;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(255, 79, 149, 0.15);
+    }
+
+    .field-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: #9a6a80;
+      min-height: 20px;
+    }
+
+    .next-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .top-images {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mini-pic {
+      width: 130px;
+      height: 130px;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      background: #fff;
+    }
+
+    .note-text {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .continue-icon {
+      width: 66px;
+      height: 66px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 24px rgba(255, 79, 149, 0.3);
+      cursor: pointer;
+    }
+
+    .slider-card {
+      text-align: center;
+    }
+
+    .slider-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.55rem;
+      line-height: 1.35;
+    }
+
+    .scale-value {
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--pink-dark);
+      line-height: 1;
+      margin: 10px 0 18px;
+    }
+
+    .range-wrap {
+      padding: 10px 4px 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      height: 14px;
+    }
+
+    .scale-row {
+      display: flex;
+      justify-content: space-between;
+      color: #8b7180;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .final-text {
+      margin: 0;
+      font-size: 1.38rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .small-copy {
+      margin: 12px 0 0;
+      font-size: 0.88rem;
+      color: #7c6570;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .end-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .ghost-btn {
+      background: #fff;
+      border: 2px solid #ffd0e2;
+      color: var(--pink-dark);
+    }
+
+    .toast {
+      font-size: 0.85rem;
+      color: #568c63;
+      text-align: center;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (min-width: 700px) {
+      .card {
+        padding: 28px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="page0" class="page active">
+    <div class="page-inner">
+      <div class="card">
+        <img src="tauba-ishika.png" alt="Tauba Tauba image" class="intro-image" />
+        <h1 class="title">Hi Ishika, will you change that “Tauba Tauba” name Plsss</h1>
+
+        <div class="actions" id="introActions">
+          <button id="yesBtn" class="btn btn-primary" type="button">
+            Yes, of course
+          </button>
+          <button id="noBtn" class="btn btn-secondary" type="button">
+            No wayyyy
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="page1"
+    class="page photo"
+    style="--bg-image: url('ishika-white.png');"
+  >
+    <div class="page-inner">
+      <div class="card wide">
+
+        <h2 class="question" id="questionText"></h2>
+
+        <textarea
+          id="answerInput"
+          placeholder="        "
+        ></textarea>
+
+        <div class="field-note" id="questionNote"></div>
+
+        <div class="next-wrap">
+          <button id="nextQuestionBtn" class="btn btn-primary" type="button">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="page2"
+    class="page photo"
+    style="--bg-image: url('ishika-purple.png');"
+  >
+    <div class="page-inner">
+      <div class="top-images">
+        <img src="radha.jpg" alt="Radha" class="mini-pic" />
+        <img src="ishika-eyes.png" alt="Ishika's eyes" class="mini-pic" />
+      </div>
+
+      <div class="card wide">
+        <p class="note-text">
+          What do you think, Ishika, mujhe zyada cutiepie kaun lagti hai, Radha ya tum?
+          Actually, mujhe na sharam aati hai, isliye bola nhi abhi tak
+          but I really find Radha ki maalkin even more cutiepie than her.
+          Ispe discussion mat karna please, mujhe sharam aati hai.
+        </p>
+      </div>
+
+      <button id="toScaleBtn" class="continue-icon" type="button" aria-label="Continue">
+        →
+      </button>
+    </div>
+  </section>
+
+  <section
+    id="page3"
+    class="page photo"
+    style="--bg-image: url('ishika-purple.png');"
+  >
+    <div class="page-inner">
+      <div class="card slider-card">
+        <h2>On a scale from 1 to 10, how free are you on Sunday?</h2>
+        <div id="scaleValue" class="scale-value">5</div>
+
+        <div class="range-wrap">
+          <input id="freeScale" type="range" min="1" max="10" value="5" />
+          <div class="scale-row">
+            <span>1</span>
+            <span>10</span>
+          </div>
+        </div>
+
+        <div class="next-wrap" style="justify-content: center; margin-top: 22px;">
+          <button id="finishBtn" class="btn btn-primary" type="button">
+            Finish
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page4" class="page">
+    <div class="page-inner">
+      <div class="card wide">
+        <p class="final-text">
+          <strong><em>Thanks, Dhanyavad, Gracias, Arigato, tumcha Aabhari aahe sikar ri chori</em></strong>
+        </p>
+
+        <div class="end-actions">
+          <button id="sendMailBtn" class="btn btn-primary" type="button">
+            Send answers
+          </button>
+        </div>
+        <img src="the-office-michael-scott.gif" alt="Final image" class="final-image" />
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const MAIL_TO = "mayankjain.iitbombay@gmail.com";
+
+    const pageIds = ["page0", "page1", "page2", "page3", "page4"];
+
+    function showPage(id) {
+      pageIds.forEach((pageId) => {
+        document.getElementById(pageId).classList.toggle("active", pageId === id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const introActions = document.getElementById("introActions");
+    let noMoves = 0;
+
+    function moveNoButton() {
+      const area = introActions.getBoundingClientRect();
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const yesRect = yesBtn.getBoundingClientRect();
+
+      let x = 0;
+      let y = 0;
+      let attempts = 0;
+
+      do {
+        x = Math.random() * Math.max(10, area.width - btnW);
+        y = Math.random() * Math.max(10, area.height - btnH);
+        attempts += 1;
+      } while (
+        attempts < 40 &&
+        Math.abs(area.left + x + btnW / 2 - (yesRect.left + yesRect.width / 2)) < 120 &&
+        Math.abs(area.top + y + btnH / 2 - (yesRect.top + yesRect.height / 2)) < 70
+      );
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+      noBtn.style.right = "auto";
+      noBtn.style.bottom = "auto";
+
+      noMoves += 1;
+      if (noMoves > 2) {
+        noBtn.textContent = "Still No?";
+      }
+    }
+
+    ["mouseenter", "click", "touchstart"].forEach((evt) => {
+      noBtn.addEventListener(
+        evt,
+        (e) => {
+          e.preventDefault();
+          moveNoButton();
+        },
+        { passive: false }
+      );
+    });
+
+    document.getElementById("page0").addEventListener("mousemove", (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const nearX = Math.abs(e.clientX - (rect.left + rect.width / 2)) < 70;
+      const nearY = Math.abs(e.clientY - (rect.top + rect.height / 2)) < 45;
+      if (nearX && nearY) moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      showPage("page1");
+    });
+
+    const questions = [
+      {
+        key: "food",
+        text: "Ishika, tell me, which food item(s) could you literally eat every week without getting bored?"
+      },
+      {
+        key: "hobby",
+        text: "What is your cutest hobby (other than teasing me)?"
+      },
+      {
+        key: "choice",
+        text: "Which do you like the most shopping, watch a movie in theatre, café hoping, beaches, or just sleeping?"
+      },
+      {
+        key: "dessert",
+        text: "Ice cream or waffles, or something different?"
+      },
+      {
+        key: "surprise",
+        text: "Do you like surprises ?"
+      }
+    ];
+
+    const answers = {};
+    let currentQuestion = 0;
+
+    const questionText = document.getElementById("questionText");
+    const answerInput = document.getElementById("answerInput");
+    const questionNote = document.getElementById("questionNote");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+
+    function renderQuestion() {
+      const item = questions[currentQuestion];
+
+
+      questionText.innerHTML =
+        currentQuestion === 4
+          ? `<span class="last-label">Last Last Last !!!!</span><br>${item.text}`
+          : item.text;
+
+      answerInput.value = answers[item.key] || "";
+      questionNote.textContent = "";
+      nextQuestionBtn.textContent =
+        currentQuestion === questions.length - 1 ? "Done" : "Next";
+    }
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const value = answerInput.value.trim();
+
+      if (!value) {
+        questionNote.textContent = "Answer ki kami h yaha";
+        answerInput.focus();
+        return;
+      }
+
+      answers[questions[currentQuestion].key] = value;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+        answerInput.focus();
+      } else {
+        showPage("page2");
+      }
+    });
+
+    renderQuestion();
+
+    document.getElementById("toScaleBtn").addEventListener("click", () => {
+      showPage("page3");
+    });
+
+    const freeScale = document.getElementById("freeScale");
+    const scaleValue = document.getElementById("scaleValue");
+
+    freeScale.addEventListener("input", () => {
+      scaleValue.textContent = freeScale.value;
+    });
+
+    let summaryText = "";
+
+    function buildSummary() {
+      return [
+        "Here are Ishika's answers from the form:",
+        "",
+        `1. ${answers.food}`,
+        `2. ${answers.hobby}`,
+        `3. ${answers.choice}`,
+        `4. ${answers.dessert}`,
+        `5. ${answers.surprise}`,
+        `6. Free on Sunday : ${answers.sunday}`,
+        "",
+      ].join("\n");
+    }
+
+    document.getElementById("finishBtn").addEventListener("click", () => {
+      answers.sunday = freeScale.value;
+      summaryText = buildSummary();
+      showPage("page4");
+    });
+
+    document.getElementById("sendMailBtn").addEventListener("click", () => {
+
+      const subject = encodeURIComponent("Ishika's Form Response ");
+      const body = encodeURIComponent(summaryText);
+      window.location.href = `mailto:${MAIL_TO}?subject=${subject}&body=${body}`;
+    });
+  </script>
+</body>
+</html>
